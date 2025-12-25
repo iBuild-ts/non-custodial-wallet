@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Next-Gen Wallet - Preview</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gradient-start: #8b5cf6;
+            --primary-gradient-end: #ec4899;
+            --bg-dark-primary: #0f0f23;
+            --bg-dark-secondary: #1a1a2e;
+            --bg-dark-tertiary: #16213e;
+            --text-primary: #ffffff;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, var(--bg-dark-primary) 0%, var(--bg-dark-secondary) 50%, var(--bg-dark-tertiary) 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 20% 50%, rgba(139, 92, 246, 0.15) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 80%, rgba(236, 72, 153, 0.15) 0%, transparent 50%),
+                        radial-gradient(circle at 40% 20%, rgba(59, 130, 246, 0.1) 0%, transparent 50%);
+            animation: backgroundFloat 20s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes backgroundFloat {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(30px, -50px) rotate(5deg); }
+            66% { transform: translate(-20px, 20px) rotate(-5deg); }
+        }
+
+        .container {
+            position: relative;
+            max-width: 480px;
+            margin: 0 auto;
+            padding: 2rem 1rem 7rem;
+            z-index: 1;
+        }
+
+        .header {
+            margin-bottom: 2rem;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, var(--primary-gradient-start), var(--primary-gradient-end));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 1.875rem;
+            font-weight: 700;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            margin-bottom: 1.5rem;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px 0 rgba(139, 92, 246, 0.3);
+            border-color: rgba(139, 92, 246, 0.3);
+        }
+
+        .balance-card {
+            position: relative;
+            overflow: hidden;
+            padding: 2rem;
+        }
+
+        .balance-card::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(from 0deg, transparent, rgba(139, 92, 246, 0.1), transparent 30%);
+            animation: rotate 4s linear infinite;
+        }
+
+        @keyframes rotate {
+            100% { transform: rotate(360deg); }
+        }
+
+        .balance-content {
+            position: relative;
+            z-index: 10;
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #34d399;
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .label {
+            font-size: 0.75rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+        }
+
+        .balance-amount {
+            display: flex;
+            align-items: baseline;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .balance-value {
+            font-size: 3rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-gradient-start), var(--primary-gradient-end));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .balance-symbol {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .address-card {
+            cursor: pointer;
+            border-radius: 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .address-card:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .address-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.25rem;
+        }
+
+        .address-value {
+            font-family: 'SF Mono', 'Monaco', 'Courier New', monospace;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .network-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            margin-top: 1rem;
+            border-radius: 9999px;
+            background: linear-gradient(to right, rgba(139, 92, 246, 0.2), rgba(236, 72, 153, 0.2));
+            backdrop-filter: blur(10px);
+        }
+
+        .network-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #a78bfa;
+        }
+
+        .network-name {
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: #ddd6fe;
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .action-card {
+            text-align: center;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .action-card:hover {
+            transform: scale(1.05);
+        }
+
+        .action-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .action-title {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .action-subtitle {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .token-section {
+            padding: 1.5rem;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+        }
+
+        .badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            background: linear-gradient(to right, #06b6d4, #3b82f6);
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .input {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+            border-radius: 14px;
+            padding: 0.75rem 1rem;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.875rem;
+            margin-bottom: 1rem;
+        }
+
+        .input:focus {
+            outline: none;
+            border-color: var(--primary-gradient-start);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .token-balance-card {
+            border-radius: 16px;
+            background: linear-gradient(to right, rgba(139, 92, 246, 0.1), rgba(236, 72, 153, 0.1));
+            padding: 1rem;
+            backdrop-filter: blur(10px);
+            margin-bottom: 1rem;
+        }
+
+        .token-balance-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+
+        .token-balance-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-gradient-start), var(--primary-gradient-end));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 50;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(20px);
+        }
+
+        .nav-container {
+            max-width: 480px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-around;
+            padding: 0.5rem 1rem;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.75rem 1.5rem;
+            border-radius: 1rem;
+            color: var(--text-muted);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .nav-item.active {
+            color: white;
+        }
+
+        .nav-item.active::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 1rem;
+            background: linear-gradient(to right, rgba(139, 92, 246, 0.2), rgba(236, 72, 153, 0.2));
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-icon {
+            font-size: 1.25rem;
+            position: relative;
+            transition: transform 0.3s ease;
+        }
+
+        .nav-item.active .nav-icon {
+            transform: scale(1.1);
+        }
+
+        .nav-label {
+            font-size: 0.75rem;
+            font-weight: 500;
+            position: relative;
+        }
+
+        .nav-item.active .nav-label {
+            font-weight: 600;
+        }
+
+        .nav-item.active::after {
+            content: '';
+            position: absolute;
+            bottom: -0.5rem;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: linear-gradient(to right, #8b5cf6, #ec4899);
+        }
+
+        .copy-hint {
+            font-size: 0.75rem;
+            color: #34d399;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .address-card:hover .copy-hint {
+            opacity: 1;
+        }
+
+        @media (min-width: 768px) {
+            .container {
+                padding-top: 4rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 class="gradient-text">Wallet</h1>
+        </div>
+
+        <!-- Balance Hero Card -->
+        <div class="glass-card balance-card">
+            <div class="balance-content">
+                <div class="status-badge">
+                    <div class="pulse-dot"></div>
+                    <span class="label">Total Balance</span>
+                </div>
+                <div class="balance-amount">
+                    <div class="balance-value">2.456</div>
+                    <span class="balance-symbol">ETH</span>
+                </div>
+
+                <!-- Address Card -->
+                <div class="address-card">
+                    <div class="address-header">
+                        <span class="label">Wallet Address</span>
+                        <span class="copy-hint">Click to copy</span>
+                    </div>
+                    <div class="address-value">0xA1B2...C3D4</div>
+                </div>
+
+                <!-- Network Badge -->
+                <div class="network-badge">
+                    <div class="network-dot"></div>
+                    <span class="network-name">Ethereum Mainnet</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions">
+            <div class="glass-card action-card">
+                <div class="action-icon">🚀</div>
+                <h3 class="action-title">Send</h3>
+                <p class="action-subtitle">Transfer tokens</p>
+            </div>
+            <div class="glass-card action-card">
+                <div class="action-icon">🔄</div>
+                <h3 class="action-title">Refresh</h3>
+                <p class="action-subtitle">Update balance</p>
+            </div>
+        </div>
+
+        <!-- Token Portfolio -->
+        <div class="glass-card token-section">
+            <div class="section-header">
+                <h3 class="section-title">Token Portfolio</h3>
+                <div class="badge">ERC-20</div>
+            </div>
+
+            <input 
+                class="input" 
+                type="text" 
+                placeholder="Enter token contract address..."
+            />
+
+            <div class="token-balance-card">
+                <div class="token-balance-header">
+                    <span class="label">Token Balance</span>
+                    <span style="font-size: 0.75rem; font-family: monospace; color: var(--text-secondary);">USDC</span>
+                </div>
+                <div class="token-balance-value">1,250.00</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <div class="nav-container">
+            <div class="nav-item active">
+                <div class="nav-icon">💎</div>
+                <span class="nav-label">Wallet</span>
+            </div>
+            <div class="nav-item">
+                <div class="nav-icon">🚀</div>
+                <span class="nav-label">Send</span>
+            </div>
+            <div class="nav-item">
+                <div class="nav-icon">⚙️</div>
+                <span class="nav-label">Settings</span>
+            </div>
+        </div>
+    </nav>
+</body>
+</html>

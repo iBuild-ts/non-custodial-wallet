@@ -2,6 +2,26 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ## Getting Started
 
+## Demo wallet setup
+
+1. Create an env file:
+
+```bash
+cp .env.example .env.local
+```
+
+2. Set required env vars:
+
+- **NEXT_PUBLIC_WC_PROJECT_ID**
+  - WalletConnect v2 Project ID (Reown Cloud).
+- **NEXT_PUBLIC_RPC_URL_SEPOLIA** / **NEXT_PUBLIC_RPC_URL_BASE_SEPOLIA** / **NEXT_PUBLIC_RPC_URL_POLYGON_AMOY**
+  - RPC URLs used for read + sending when using the local vault wallet (per-chain).
+  - If you only set **NEXT_PUBLIC_RPC_URL**, it is used as a fallback for Sepolia.
+- **NEXT_PUBLIC_BUNDLER_URL**
+  - ERC-4337 bundler endpoint (required only if you enable Smart Account mode).
+
+3. Run the dev server:
+
 First, run the development server:
 
 ```bash
@@ -15,6 +35,31 @@ bun dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+
+## Wallet features in this demo
+
+- **Local encrypted vault (non-custodial)**
+  - Create a new wallet (mnemonic generated in-browser)
+  - Import mnemonic or private key
+  - Encrypt/decrypt vault using WebCrypto (AES-GCM + PBKDF2)
+  - Persist encrypted blob to localStorage
+- **WalletConnect**
+  - Connect to mobile wallets
+  - Sign/send transactions via the connected wallet
+- **Balances and transfers**
+  - Native balance
+  - Optional ERC-20 balance by token address
+  - Native send
+  - ERC-20 transfer
+
+## Security notes (important)
+
+- This is a **development demo**, not a production wallet.
+- For production you should:
+  - Use a hardened secure storage strategy (Keychain/Keystore on mobile, extension storage w/ OS-level encryption, etc.).
+  - Add phishing-resistant transaction simulation and clear signing previews.
+  - Add rate limiting / anti-automation protections for RPC usage.
+  - Add comprehensive error handling, telemetry (non-sensitive), and a security review.
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
